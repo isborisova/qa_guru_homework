@@ -8,8 +8,14 @@ from page_factory.text_box_page_pf import TextBoxPage as TextBoxPagePF
 from page_factory.registration_page_pf import AutomationPracticeFormPage as RegistrationPagePF
 
 @pytest.fixture(scope="function")
-def driver():
-    driver = webdriver.Chrome()
+def driver(request):
+    browser = getattr(request, "param", "chrome")
+
+    if browser == "chrome":
+        driver = webdriver.Chrome()
+    elif browser == "firefox":
+        driver = webdriver.Firefox()
+
     driver.maximize_window()
     driver.implicitly_wait(5)
     yield driver
