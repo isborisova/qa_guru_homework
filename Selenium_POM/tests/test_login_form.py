@@ -1,8 +1,6 @@
 import pytest
 
 
-
-
 @pytest.mark.login
 class TestLoginPage:
     @pytest.mark.smoke
