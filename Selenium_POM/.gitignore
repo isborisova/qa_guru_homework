@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 test_image.jpg
+fixtures/_init_.py
