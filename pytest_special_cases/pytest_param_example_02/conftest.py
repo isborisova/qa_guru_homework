@@ -93,7 +93,7 @@ def pytest_generate_tests(metafunc):
         metafunc.parametrize("dynamic_api_scenario", scenarios, ids=ids)
 
     if "dynamic_file_scenario" in metafunc.fixturenames:
-        folder = Path.home() / "Downloads"
+        folder = Path(__file__).parent / "resources"
         files = list(folder.glob("*.txt")) + list(folder.glob("*.json"))
         ids = [file.name for file in files]
         metafunc.parametrize("dynamic_file_scenario", files, ids=ids)
