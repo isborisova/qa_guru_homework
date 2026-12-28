@@ -1,58 +1,51 @@
-import os
 import pytest
-from selenium import webdriver
-from pages.login_page import LoginPage
-from pages.text_box_page import TextBoxPage
-from pages.registration_page import RegistrationPage
-from page_factory.text_box_page_pf import TextBoxPage as TextBoxPagePF
-from page_factory.registration_page_pf import AutomationPracticeFormPage as RegistrationPagePF
 
-@pytest.fixture(scope="function")
-def driver(request):
-    browser = getattr(request, "param", "chrome")
-
-    if browser == "chrome":
-        driver = webdriver.Chrome()
-    elif browser == "firefox":
-        driver = webdriver.Firefox()
-
-    driver.maximize_window()
-    driver.implicitly_wait(5)
-    yield driver
-    driver.quit()
+pytest_plugins = [
+    "fixtures.browser",
+    "fixtures.pages",
+    "fixtures.test_data",
+]
 
 
-@pytest.fixture(scope="function")
-def login_page(driver):
-    return LoginPage(driver)
+# Модификаторы: Динамическое поведение тестов (pytest_addoption и pytest_configure)
+# pytest_addoption: Регистрирует аргументы командной строки с помощью метода addoption (аналогично библиотеке argparse).
+def pytest_addoption(parser):
+    # Добавляем --env в терминал с дефолтным значением 'dev'
+    parser.addoption(
+        "--env",
+        action="store",
+        default="dev",
+        help="environment to run tests against: dev, staging, prod"
+    )
 
 
-@pytest.fixture(scope="function")
-def text_box_page(driver):
-    return TextBoxPage(driver)
-
-@pytest.fixture(scope="function")
-def text_box_page_pf(driver):
-    return TextBoxPagePF(driver)
-
-@pytest.fixture(scope="function")
-def registration_page_pf(driver):
-    return RegistrationPagePF(driver)
+# pytest_configure: Позволяет считать переданные аргументы, загрузить начальную конфигурацию или зарегистрировать глобальные переменные/плагины.
+def pytest_configure(config):
+    # Доступ к спарсенным аргументам
+    env = config.getoption("--env")
+    # Можно сохранить параметры в config для дальнейшего использования
+    config.env = env
+    print(f"\nЗапуск тестов в среде: {env}")
 
 
-@pytest.fixture(scope="function")
-def registration_page(driver):
-    return RegistrationPage(driver)
 
+# Перехватчики и жизненный цикл тестов (pytest_runtest_makereport)
+# Жизненный цикл выполнения конкретного теста состоит из трех обязательных фаз: setup, call (сам тест) и teardown.
 
-@pytest.fixture(scope="function")
-def temp_test_file():
-    file_name = "test_image.jpg"
-    temp_file_path = os.path.abspath(file_name)
-    with open(temp_file_path, "w", encoding="utf-8") as f:
-        f.write("fake image data")
+# pytest_runtest_makereport: Хук, который вызывается в каждой фазе и возвращает объект TestReport.
+# Через него можно перехватить результат, прикрепить метаданные (например, скриншоты для Selenium/Playwright при падении) или изменить логику.
+# hookwrapper=True: Специальный декоратор, позволяющий выполнить код до и после того, как стандартный код pytest выполнит этот хук.
 
-    yield temp_file_path, file_name
+# В этом примере перехватывается этап завершения фазы call.
+# сли тест упал (report.failed), можно получить ошибку и сгенерировать статус отчета
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    # Выполняем код до завершения стандартного создания отчета
+    outcome = yield
+    report = outcome.get_result()
 
-    if os.path.exists(temp_file_path):
-        os.remove(temp_file_path)
+    # Фильтруем только фазу выполнения самого теста (call) и проверяем статус 'failed'
+    if report.when == "call" and report.failed:
+        print(f"\n[ОШИБКА] Тест {report.nodeid} провалился!")
+        print(f"Причина: {call.excinfo}")
+        # Здесь можно вызвать функцию для снятия скриншота, записи логов и т.д.
