@@ -6,3 +6,5 @@ __pycache__/
 .DS_Store
 test_image.jpg
 fixtures/_init_.py
+allure-results/
+allure-report/
