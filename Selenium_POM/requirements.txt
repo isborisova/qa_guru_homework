@@ -1,3 +1,4 @@
 selenium==4.44.0
 pytest==8.4.1
 selenium-page-factory==2.8
+allure-pytest==2.16.0

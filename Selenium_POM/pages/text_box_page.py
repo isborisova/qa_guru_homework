@@ -1,5 +1,6 @@
 from pages.base_page import BasePage
 from selenium.webdriver.common.by import By
+import allure
 
 
 class TextBoxPage(BasePage):
@@ -19,11 +20,12 @@ class TextBoxPage(BasePage):
     OUTPUT_CUR_ADDR = (By.CSS_SELECTOR, "#output #currentAddress")
     OUTPUT_PERM_ADDR = (By.CSS_SELECTOR, "#output #permanentAddress")
 
-
+    @allure.step("Открываем страницу TextBox")
     def open(self):
         self.open_url(self.URL)
         return self
 
+    @allure.step("Заполняем форму")
     def fill_form(self, name=None, email=None, cur_addr=None, perm_addr=None):
         fields = {
             self.FULL_NAME: name,
@@ -39,15 +41,18 @@ class TextBoxPage(BasePage):
         return self
 
     # В Python выделять low level action-ы в отдельные методы не принято
+    @allure.step("Заполняем ФИО")
     def fill_in_full_name(self, name):
         self.input_text(self.FULL_NAME, name)
 
+    @allure.step("Кликаем submit")
     def submit(self):
         # Прокрутка до кнопки и клик через JS, если перекрыта футером
         self.scroll_to_element(self.SUBMIT_BUTTON)
         self.click_element_js(self.SUBMIT_BUTTON)
         return self  # NOTE: for Fluent Interface Implementation
 
+    @allure.step("Получаем введенные данные")
     def get_output_data(self):
         if not self.driver.find_elements(*self.OUTPUT_BOX):
             return None
@@ -63,6 +68,7 @@ class TextBoxPage(BasePage):
 
         return {"name": name, "email": email, "cur_addr": cur_addr, "perm_addr": perm_addr}
 
+    @allure.step("Проверяем наличие класса ошибки у поля Email")
     def is_email_error_present(self):
         # Проверяем наличие класса ошибки у поля Email
         field_class = self.get_element_attribute(self.EMAIL, "class")
