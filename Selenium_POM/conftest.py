@@ -1,4 +1,5 @@
 import pytest
+import allure
 
 pytest_plugins = [
     "fixtures.browser",
@@ -39,13 +40,20 @@ def pytest_configure(config):
 # В этом примере перехватывается этап завершения фазы call.
 # сли тест упал (report.failed), можно получить ошибку и сгенерировать статус отчета
 @pytest.hookimpl(hookwrapper=True)
+@pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    # Выполняем код до завершения стандартного создания отчета
     outcome = yield
     report = outcome.get_result()
 
-    # Фильтруем только фазу выполнения самого теста (call) и проверяем статус 'failed'
     if report.when == "call" and report.failed:
         print(f"\n[ОШИБКА] Тест {report.nodeid} провалился!")
         print(f"Причина: {call.excinfo}")
-        # Здесь можно вызвать функцию для снятия скриншота, записи логов и т.д.
+
+        driver = item.funcargs.get("driver")
+
+        if driver is not None:
+            allure.attach(
+                driver.get_screenshot_as_png(),
+                name="Скриншот при падении теста",
+                attachment_type=allure.attachment_type.PNG
+            )

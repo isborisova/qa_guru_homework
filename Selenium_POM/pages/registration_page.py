@@ -1,6 +1,7 @@
 from pages.base_page import BasePage
 from selenium.webdriver.common.by import By
 from pages.elements.calendar import Calendar
+import allure
 
 
 class RegistrationPage(BasePage):
@@ -46,21 +47,26 @@ class RegistrationPage(BasePage):
         super().__init__(driver)
         self.calendar = Calendar(self)
 
+    @allure.step("Открываем страницу Регистрации студентов")
     def open_mine_url(self):
         self.open_url(self.URL)
 
+    @allure.step("Закрываем баннер")
     def close_banner(self):
         """Закрыть баннер"""
         self.click_element(self.CLOSE_BANNER)
 
+    @allure.step("Вводим имя")
     def input_first_name(self, first_name: str):
         """Ввести имя"""
         self.input_text(self.FIRST_NAME, first_name)
 
+    @allure.step("Вводим фамилию")
     def input_last_name(self, last_name: str):
         """Ввести фамилию"""
         self.input_text(self.LAST_NAME, last_name)
 
+    @allure.step("Выбираем пол")
     def select_gender(self, gender: str):
         """Выбрать гендер"""
         if gender is None:
@@ -77,10 +83,12 @@ class RegistrationPage(BasePage):
         dynamic_locator = (by, locator_string.format(gender_value=gender_value))
         self.click_element(dynamic_locator)
 
+    @allure.step("Вводим номер телефона")
     def input_mobile_number(self, mobile_number: str):
         """Ввести номер телефона"""
         self.input_text(self.MOBILE_NUMBER, mobile_number)
 
+    @allure.step("Заполняем обязательные поля")
     def fill_required_fields(
             self,
             first_name: str | None = None,
@@ -100,10 +108,12 @@ class RegistrationPage(BasePage):
         if gender is not None:
             self.select_gender(gender)
 
+    @allure.step("Вводим email")
     def input_email(self, email: str):
         """Ввести email"""
         self.input_text(self.USER_EMAIL, email)
 
+    @allure.step("Вводим дату рождения")
     def select_date_of_birth(self, day: int, month: int, year: int):
         self.scroll_to_element(self.DATE_INPUT)
         self.click_element(self.DATE_INPUT)
@@ -114,6 +124,7 @@ class RegistrationPage(BasePage):
         """Получить форматированную строку даты"""
         return self.calendar.format_to_site_date(day, month, year)
 
+    @allure.step("Выбираем предметы")
     def input_subjects(self, subjects: list | str) -> str:
         """Выбрать предметы"""
         subjects_list = subjects if isinstance(subjects, list) else [subjects]
@@ -129,6 +140,7 @@ class RegistrationPage(BasePage):
         self.driver.execute_script("arguments[0].blur();", input_subject)
         return ", ".join(subjects_list)
 
+    @allure.step("Выбираем хобби")
     def select_hobbies(self, hobbies: list | str) -> str:
         """Выбрать хобби"""
         hobbies_list = hobbies if isinstance(hobbies, list) else [hobbies]
@@ -139,14 +151,17 @@ class RegistrationPage(BasePage):
             self.click_element(dynamic_locator)
         return ", ".join(hobbies_list)
 
+    @allure.step("Загружаем картинку")
     def upload_picture(self, file_path: str):
         """Загрузить файл"""
         self.upload_file(self.PICTURE_INPUT, file_path)
 
+    @allure.step("Вводим текущий адрес")
     def input_current_address(self, current_address: str):
         """Ввести адресс"""
         self.input_text(self.CURRENT_ADDRESS, current_address)
 
+    @allure.step("Вводим штат")
     def select_state(self, state_name: str):
         """Выбрать штат"""
         state_option = (By.XPATH, f"//div[@class='state-city-option' and text()='{state_name}']")
@@ -156,6 +171,7 @@ class RegistrationPage(BasePage):
         self.scroll_to_element(state_option)
         self.click_element_js(state_option)
 
+    @allure.step("Выбираем город")
     def select_city(self, city_name: str):
         """Выбрать город"""
         city_option = (By.XPATH, f"//div[@class='state-city-option' and text()='{city_name}']")
@@ -165,14 +181,17 @@ class RegistrationPage(BasePage):
         self.scroll_to_element(city_option)
         self.click_element_js(city_option)
 
+    @allure.step("Нажимаем кнопку отправки")
     def click_submit_button(self):
         """Нажать кнопку отправки"""
         self.click_element(self.BUTTON_SUBMIT)
 
+    @allure.step("Получаем итоговую форму")
     def get_result_form(self) -> str:
         """Получить форму с результатами"""
         return self.get_element_text(self.MODAL_DIALOG_RESULT)
 
+    @allure.step("Получаем текст ошибки")
     def get_error_message(self):
         """Получить текст ошибки"""
         return self.get_element_text(self.ERROR_MESSAGE_AREA)
